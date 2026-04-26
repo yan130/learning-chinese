@@ -1,0 +1,22 @@
+# ── Development image ──────────────────────────────────────────────
+# Runs the CRA dev server (react-scripts start) with hot-reload.
+# Source code is mounted as a volume at runtime, so file changes
+# on your host trigger automatic rebuilds in the container.
+
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install dependencies (this layer is cached unless package.json changes).
+COPY package.json ./
+RUN npm install
+
+# Polling-based file watching — needed for bind mounts on macOS/Windows
+# where native fs events don't propagate into the Linux container.
+ENV CHOKIDAR_USEPOLLING=true
+ENV WATCHPACK_POLLING=true
+ENV WDS_SOCKET_PORT=8010
+
+EXPOSE 8010
+
+CMD ["npm", "start"]
